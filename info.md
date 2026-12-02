@@ -115,7 +115,7 @@ Lovelace card example:
 ```yaml
 cards:
       - entity: sensor.p2000
-        name: P2000 Dordrecht
+        name: P2000 Netherlands
         type: sensor
       - entity: sensor.amsterdam
         icon: 'mdi:fire-truck'
@@ -126,7 +126,7 @@ cards:
           - entity: sensor.p2000
           - entity: zone.home
           - entity: sensor.amsterdam
-        title: P2000 Dordrecht & Amsterdam
+        title: P2000 Netherlands & Amsterdam
         type: map
 ```
 
