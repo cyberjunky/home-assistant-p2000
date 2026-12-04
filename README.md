@@ -1,173 +1,257 @@
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/custom-components/hacs)  [![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/) [![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.me/cyberjunkynl/)
+[![GitHub Release][releases-shield]][releases]
+[![GitHub Activity][commits-shield]][commits]
+[![License][license-shield]](LICENSE)
+![Project Maintenance][maintenance-shield]
 
-# P2000 Sensor Component
+[![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-blue.svg?style=for-the-badge&logo=paypal)](https://www.paypal.me/cyberjunkynl/)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-red.svg?style=for-the-badge&logo=github)](https://github.com/sponsors/cyberjunky)
 
-## NOTE: 
-We now use a new RSS feed service provided by Erwin from http://p2000.brandweer-berkel-enschot.nl/ thanks!
-Hence this version is in beta state.
+# P2000 Sensor Custom Integration
 
-# P2000 Sensor Component
+A Home Assistant custom integration that follows P2000, the paging network of the Dutch emergency services. A sensor shows the newest P2000 message that passes your filters (region, discipline, capcode, text, distance), so you can display it, put it on a map and trigger automations on it.
 
-This is a Custom Component for Home-Assistant (https://home-assistant.io) that tracks P2000 emergency events in The Netherlands.
+The messages come from the RSS feed of the [P2000 livemonitor](http://p2000.brandweer-berkel-enschot.nl) kindly provided by Erwin of Brandweer Berkel-Enschot.
 
-## About
-This component queries http://p2000.brandweer-berkel-enschot.nl/ at the configured interval and applies filters for range (if lat/lon is available), discipline(s) and regio(s) set.
+## Supported Features
 
-When events are found the P2000 sensor state gets set, which you can use to trigger automation, display sensor data,
-and even plot location on the map.
+- One sensor per set of filters; add the integration again for another sensor (for example one for your town and one for the whole country)
+- Filter on safety region (veiligheidsregio), discipline, capcode, message text and distance from a location
+- Latitude and longitude attributes when the message has a location, so the sensor shows on the map card
+- An icon that follows the discipline: ambulance, fire truck, police car or helicopter
+- Filters can be changed at any time, without a restart
+- Existing YAML sensors are imported automatically, keeping their entity ID
+
+## Screenshots
+
+![P2000 sensor](screenshots/p2000sensor.png)
+![P2000 on the map](screenshots/p2000map.png)
+![Several P2000 sensors](screenshots/p2000multi.png)
+
+## Requirements
+
+- Home Assistant 2026.3.0 or newer
+- Internet access to `p2000.brandweer-berkel-enschot.nl`
 
 ## Installation
 
-### HACS - Recommended
-- Have [HACS](https://hacs.xyz) installed, this will allow you to easily manage and track updates.
-- Search for 'P2000'.
-- Click Install below the found integration.
-- Configure using the configuration instructions below.
-- Restart Home-Assistant.
+### HACS (Recommended)
 
-### Manual
-- Copy directory `custom_components/p2000` to your `<config dir>/custom_components` directory.
-- Configure with config below.
-- Restart Home-Assistant.
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cyberjunky&repository=home-assistant-p2000&category=integration)
 
-## Usage
-To use this component in your installation, add the following to your `configuration.yaml` file:
+Alternatively:
+
+1. Install [HACS](https://hacs.xyz) if not already installed
+2. Search for "P2000 Sensor" in HACS
+3. Click **Download**
+4. Restart Home Assistant
+5. Add via Settings → Devices & Services
+
+### Manual Installation
+
+1. Copy the `custom_components/p2000` folder to your `<config>/custom_components/` directory
+2. Restart Home Assistant
+3. Add via Settings → Devices & Services
+
+## Configuration
+
+### Adding the Integration
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=p2000)
+
+1. Navigate to **Settings** → **Devices & Services**
+2. Click **+ Add Integration**
+3. Search for **"P2000 Sensor"**
+4. Set the filters; leave a filter empty to not filter on it:
+   - **Regions**: Only messages from these safety regions (1 Groningen ... 25 Flevoland)
+   - **Disciplines**: Only messages for these services: `Ambulancediensten`, `Brandweerdiensten`, `Politiediensten`, `Gereserveerd`, `Lifeliner`; you can type another value the feed uses
+   - **Capcodes**: Only messages for these capcodes, in full 7 digit notation such as `0920126` (see [capcode.nl](http://capcode.nl))
+   - **Message contains**: Only messages containing this text, exactly as written (case sensitive), for example `GRIP`
+   - **Include messages without a location**: Most messages have no coordinates; turn this off to only get messages that do
+   - **Centre**: The centre for the radius and the `distance` attribute, your home by default
+   - **Radius**: Only messages with a location within this many meters of the centre; `0` turns the radius filter off
+
+The sensor is named after the entry, `P2000` (`sensor.p2000`). To add another sensor with other filters, add the integration again, and rename the entry or device to tell them apart.
+
+The feed is read every 30 seconds. Messages that were already in the feed when Home Assistant started are skipped, so a restart does not repeat an old message; the sensor keeps its last message instead.
+
+### Changing the Filters
+
+1. Go to **Settings** → **Devices & Services** → **P2000 Sensor**
+2. Click **Configure** on the entry
+3. Change the filters and click **Submit**
+
+The changes apply immediately.
+
+### Sensor State and Attributes
+
+The state is the text of the message. The attributes are:
+
+| Attribute | Example | Notes |
+| --- | --- | --- |
+| `latitude`, `longitude` | `51.56`, `5.07` | Only when the message has a location |
+| `distance` | `1432` | Meters from the centre, only when the message has a location |
+| `capcode` | `1520001` | |
+| `regio` | `20` | Safety region number |
+| `regio name` | `Midden- en West-Brabant` | |
+| `discipline` | `Brandweerdiensten` | |
+| `time` | `2026-12-04T11:33:10+01:00` | When the message was sent |
+
+### Migrating from YAML
+
+> **Note:** YAML configuration is deprecated as of v2.0.0
+
+If you configured this integration in `configuration.yaml`, every `platform: p2000` sensor is **automatically imported** as an entry on your first restart after updating, with its filters as options. The sensor keeps its entity ID (such as `sensor.p2000` or `sensor.amsterdam`), so your automations and cards keep working.
+
+**Your old YAML config** (will be migrated):
 
 ```yaml
-# Example configuration.yaml entries
-
 sensor:
-  - platform: p2000
-    scan_interval: 20
-    capcodes: 1403001,1403003
-    icon: mdi:fire-truck
-    nolocation: true
-    
   - platform: p2000
     name: Amsterdam
     regios: 13
     disciplines: Politiediensten
     radius: 10000
-    scan_interval: 10
     latitude: 52.3680
     longitude: 4.9036
+    scan_interval: 10  # Ignored - the feed is read every 30 seconds
+    icon: mdi:fire-truck  # Ignored - set an icon in the entity settings if you like
 ```
 
-Configuration variables:
+**After migration:**
 
-- **regios** (*Optional*): You can specify one, if you want more seperate them by commas, without it you trigger on all (is alot)
- * 0 = Gereserveerd
- * 1 = Groningen
- * 2 = Friesland
- * 3 = Drenthe
- * 4 = IJsselland
- * 5 = Twente
- * 6 = Noord en Oost Gelderland
- * 7 = Gelderland Midden
- * 8 = Gelderland Zuid
- * 9 = Utrecht
- * 10 = Noord Holland Noord
- * 11 = Zaanstreek-Waterland
- * 12 = Kennemerland
- * 13 = Amsterdam-Amstelland
- * 14 = Gooi en Vechtstreek
- * 15 = Haaglanden
- * 16 = Hollands Midden
- * 17 = Rotterdam Rijnmond
- * 18 = Zuid Holland Zuid
- * 19 = Zeeland
- * 20 = Midden- en West-Brabant
- * 21 = Brabant Noord
- * 22 = Brabant Zuid en Oost
- * 23 = Limburg Noord
- * 24 = Limburg Zuid
- * 25 = Flevoland
-- **disciplines** (*Optional*): Disciplines to display, separate them by commas. (default = all of them)
- * Brandweerdiensten = Brandweer
- * Ambulancediensten = Ambulance
- * Politiediensten = Politie
- * Gereserveerd = Gereserveerd
- * [Possible more of them]
-- **radius** (*Optional*): Only display on calls within this range in meters, it uses the lat/lon from your home-assistant.conf file as center or the optional latitude/longitude values.
-- **scan_interval** (*Optional*): Check every x seconds. (default = 30)
-- **name** (*Optional*): Name for sensor.
-- **latitude** (*Optional*): Latitude of center radius.
-- **longitude** (*Optional*): Longitude of center radius.
-- **capcodes** (*Optional*): Capcode(s) you want to filter on. http://capcode.nl. You can specify one, if you want more seperate them by commas. (full 7 digit notation)
-- **nolocation** (*Optional*): Set this to False if you only want events which contain location data (default = True)
-- **contains** (*Optional*): Search for events which contains this word exactly how it is written, for example GRIP
+1. Remove the `platform: p2000` sensors from `configuration.yaml` (a repair issue reminds you)
+2. Restart Home Assistant
+3. Change the filters via **Settings** → **Devices & Services** → **P2000 Sensor** → **Configure**
 
-NOTE:
-Regarding capcodes;
-Make sure you specify the correct matching regio(s) in your config and remove leading 0's ie. capcode 0100001 is received as 100001 
+## Advanced Usage
 
-You can use a state trigger event to send push notifications like this:
+### Automation Example
+
+Send a notification for every new message, with a link to the location:
+
 ```yaml
-# Example automation.yaml entry
-
 automation:
-  - alias: 'P2000 Bericht'
-    trigger:
-      platform: state
-      entity_id: sensor.p2000
-    condition:
-      alias: "Time 07~23"
-      condition: time
-      after: "07:00:00"
-      before: "23:00:00"
-    action:
-      - service_template: notify.html5
-        data_template:
-          title: P2000 Bericht - {{ state_attr('sensor.p2000', 'discipline') }}
+  - alias: "P2000 message"
+    triggers:
+      - trigger: state
+        entity_id: sensor.p2000
+    conditions:
+      - condition: time
+        after: "07:00:00"
+        before: "23:00:00"
+    actions:
+      - action: notify.mobile_app_your_phone
+        data:
+          title: "P2000 - {{ state_attr('sensor.p2000', 'discipline') }}"
           message: >
             {{ states('sensor.p2000') }} (Capcode: {{ state_attr('sensor.p2000', 'capcode') }})
           data:
-            # iOS URL
             url: "https://www.google.com/maps/search/?api=1&query={{ state_attr('sensor.p2000', 'latitude') }},{{ state_attr('sensor.p2000', 'longitude') }}"
-            # Android URL
-            clickAction: "https://www.google.com/maps/search/?api=1&query={{ state_attr('sensor.p2000', 'latitude') }},{{ state_attr('sensor.p2000', 'longitude') }}"
 ```
 
-Above is for html5 notify, you can click the notify message to open google maps with the lat/lon location if available in the P2000 message.
-
-## Screenshots
-
-![alt text](https://github.com/cyberjunky/home-assistant-p2000/blob/master/screenshots/p2000sensor.png?raw=true "Screenshot Sensor")
-![alt text](https://github.com/cyberjunky/home-assistant-p2000/blob/master/screenshots/p2000map.png?raw=true "Screenshot Map")
-![alt text](https://github.com/cyberjunky/home-assistant-p2000/blob/master/screenshots/p2000multi.png?raw=true "Screenshot Multi")
-
-Lovelace card example:
+### Dashboard Example
 
 ```yaml
+type: vertical-stack
 cards:
+  - type: entities
+    entities:
       - entity: sensor.p2000
         name: P2000 Netherlands
-        type: sensor
       - entity: sensor.amsterdam
-        icon: 'mdi:fire-truck'
         name: P2000 Amsterdam
-        type: sensor
-      - default_zoom: 7
-        entities:
-          - entity: sensor.p2000
-          - entity: zone.home
-          - entity: sensor.amsterdam
-        title: P2000 Netherlands & Amsterdam
-        type: map
+  - type: map
+    title: P2000 Netherlands & Amsterdam
+    default_zoom: 7
+    entities:
+      - entity: sensor.p2000
+      - entity: zone.home
+      - entity: sensor.amsterdam
 ```
 
-## Debugging
-If you experience unexpected output, please create an issue.
-Share your configuration and post some debug log info.
-You can obtain this by adding this line to your config and restart homeassistant.
+## Troubleshooting
 
+### Enable Debug Logging
 
-```
+Add to `configuration.yaml`:
+
+```yaml
 logger:
   default: info
   logs:
-      custom_components.p2000: debug
+    custom_components.p2000: debug
 ```
 
-## Donation
-[![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.me/cyberjunkynl/)
+Alternatively, enable debug logging via the UI in **Settings** → **Devices & Services** → **P2000 Sensor** → **Enable debug logging**. Then perform any steps to reproduce the issue and disable debug logging again. It will download the relevant log file automatically.
+
+### Common Issues
+
+**The sensor stays unknown:**
+
+- No message has passed your filters since Home Assistant started; try fewer filters
+- Most messages have no location: with **Include messages without a location** turned off, or a radius set, many messages are filtered out
+
+**The sensor is unavailable:**
+
+- The feed could not be read; check that `http://p2000.brandweer-berkel-enschot.nl/homeassistant/rss.asp` opens in a browser
+
+## Development
+
+Quick-start (from project root):
+
+```bash
+uv venv -p 3.14 .venv
+uv pip install -r requirements_test.txt
+.venv/bin/pytest -q        # run the tests
+uvx ruff check custom_components tests
+uvx ruff format --check custom_components tests
+```
+
+For the full lint run (pre-commit + vulture): `pip install -r requirements_lint.txt && ./scripts/lint`.
+
+## 💖 Support This Project
+
+If you find this library useful for your projects, please consider supporting its continued development and maintenance:
+
+### 🌟 Ways to Support
+
+- **⭐ Star this repository** - Help others discover the project
+- **💰 Financial Support** - Contribute to development and hosting costs
+- **🐛 Report Issues** - Help improve stability and compatibility
+- **📖 Spread the Word** - Share with other developers
+
+### 💳 Financial Support Options
+
+[![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-blue.svg?style=for-the-badge&logo=paypal)](https://www.paypal.me/cyberjunkynl/)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-red.svg?style=for-the-badge&logo=github)](https://github.com/sponsors/cyberjunky)
+
+**Why Support?**
+
+- Keeps the project actively maintained
+- Enables faster bug fixes and new features
+- Supports testing infrastructure and CI/CD
+- Shows appreciation for development time
+
+Every contribution, no matter the size, makes a difference and is greatly appreciated! 🙏
+
+## Community
+
+Questions, ideas or just want to chat? Join The Junkyard on Discord:
+
+<a href="https://discord.gg/hUBQxRhJCU">
+  <img src="https://raw.githubusercontent.com/cyberjunky/cyberjunky/main/assets/junkyard-discord.svg"
+       alt="Join The Junkyard on Discord" width="600">
+</a>
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+[releases-shield]: https://img.shields.io/github/release/cyberjunky/home-assistant-p2000.svg?style=for-the-badge
+[releases]: https://github.com/cyberjunky/home-assistant-p2000/releases
+[commits-shield]: https://img.shields.io/github/commit-activity/y/cyberjunky/home-assistant-p2000.svg?style=for-the-badge
+[commits]: https://github.com/cyberjunky/home-assistant-p2000/commits/master
+[license-shield]: https://img.shields.io/github/license/cyberjunky/home-assistant-p2000.svg?style=for-the-badge
+[maintenance-shield]: https://img.shields.io/badge/maintainer-cyberjunky-blue.svg?style=for-the-badge
