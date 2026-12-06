@@ -145,7 +145,7 @@ class P2000Sensor(CoordinatorEntity[P2000Coordinator], RestoreSensor):
             model="P2000 livemonitor",
             configuration_url=FEED_SITE,
         )
-        self._attributes: dict[str, Any] = {}
+        self._attributes: dict[str, Any] = {"distance": None}
         self._discipline: str | None = None
 
     async def async_added_to_hass(self) -> None:
@@ -173,6 +173,7 @@ class P2000Sensor(CoordinatorEntity[P2000Coordinator], RestoreSensor):
                 "time",
             )
         }
+        self._attributes.setdefault("distance", None)
         self._discipline = self._attributes.get("discipline")
 
     @callback
@@ -190,7 +191,8 @@ class P2000Sensor(CoordinatorEntity[P2000Coordinator], RestoreSensor):
         if message.latitude is not None and message.longitude is not None:
             attributes[ATTR_LATITUDE] = message.latitude
             attributes[ATTR_LONGITUDE] = message.longitude
-            attributes["distance"] = message.distance
+        # Always present, so templates and automations can rely on it
+        attributes["distance"] = message.distance
         attributes["capcode"] = message.capcode
         attributes["regio"] = message.regio
         attributes["regio name"] = message.regio_name

@@ -89,7 +89,7 @@ The state is the text of the message. The attributes are:
 | Attribute | Example | Notes |
 | --- | --- | --- |
 | `latitude`, `longitude` | `51.56`, `5.07` | Only when the message has a location |
-| `distance` | `1432` | Meters from the centre, only when the message has a location |
+| `distance` | `1432` | Meters from the centre, `None` when the message has no location |
 | `capcode` | `1520001` | |
 | `regio` | `20` | Safety region number |
 | `regio name` | `Midden- en West-Brabant` | |

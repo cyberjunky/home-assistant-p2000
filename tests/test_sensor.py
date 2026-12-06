@@ -53,7 +53,9 @@ async def poll(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
 async def test_new_messages(hass: HomeAssistant, feed, freezer) -> None:
     entry = await setup(hass)
     # What was already in the feed at startup is not news
-    assert hass.states.get(ENTITY_ID).state == STATE_UNKNOWN
+    state = hass.states.get(ENTITY_ID)
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["distance"] is None
 
     feed.add(AMBU_ARNHEM)
     await poll(hass, freezer)
@@ -68,7 +70,8 @@ async def test_new_messages(hass: HomeAssistant, feed, freezer) -> None:
     assert state.attributes["attribution"] == "P2000 Livemonitor 2021 HomeAssistant"
     # No coordinates in the message, so nothing to put on the map
     assert "latitude" not in state.attributes
-    assert "distance" not in state.attributes
+    # The distance stays, so templates do not have to guard for it
+    assert state.attributes["distance"] is None
 
     # Two at the same second: the sensor ends on the last one in time order
     feed.add(FIRE_TILBURG, POLICE_HAGUE)
@@ -201,6 +204,8 @@ async def test_restores_last_message(hass: HomeAssistant, feed, freezer) -> None
     state = hass.states.get(ENTITY_ID)
     assert state.state == "Old message"
     assert state.attributes["capcode"] == "0920126"
+    # A state saved without a distance, as 2.0.0 did, gets one
+    assert state.attributes["distance"] is None
     assert state.attributes["icon"] == "mdi:fire-truck"
 
 
