@@ -6,5 +6,5 @@ pre-commit-hooks==6.0.0
 pylint==4.1.5
 pyupgrade==3.22.0
 ruff==0.17.6
-types-pytz==2026.6.0.20261122
+types-pytz==2026.6.0.20261202
 vulture==2.16
