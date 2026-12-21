@@ -22,10 +22,17 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Lint
-        run: uvx ruff@0.17.4 check custom_components tests && uvx ruff@0.17.4 format --check custom_components tests
+        # The version in requirements_lint.txt, so there is only one to keep current
+        run: |
+          ruff="$(grep '^ruff==' requirements_lint.txt)"
+          uvx --from "${ruff}" ruff check custom_components tests
+          uvx --from "${ruff}" ruff format --check custom_components tests
 
       - name: Tests
         run: |
           uv venv --python 3.14
           uv pip install -r requirements_test.txt
+          # Again with the versions this Home Assistant was released with: a newer habluetooth broke every test
+          uv pip install -r requirements_test.txt \
+            -c .venv/lib/python3.14/site-packages/homeassistant/package_constraints.txt
           uv run pytest -q
