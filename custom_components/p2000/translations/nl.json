@@ -1,0 +1,121 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Een P2000-sensor instellen",
+                "description": "De sensor toont het nieuwste P2000-bericht van de hulpdiensten dat door deze filters komt. Je kunt meer sensoren met andere filters toevoegen en de filters later wijzigen.",
+                "data": {
+                    "regios": "Regio's",
+                    "disciplines": "Disciplines",
+                    "capcodes": "Capcodes",
+                    "contains": "Bericht bevat",
+                    "nolocation": "Berichten zonder locatie meenemen",
+                    "location": "Middelpunt",
+                    "radius": "Straal"
+                },
+                "data_description": {
+                    "regios": "Alleen berichten uit deze veiligheidsregio's. Laat leeg voor heel Nederland.",
+                    "disciplines": "Alleen berichten voor deze hulpdiensten. Laat leeg voor alle.",
+                    "capcodes": "Alleen berichten voor deze capcodes, volledig in 7 cijfers zoals 0920126. Laat leeg voor alle.",
+                    "contains": "Alleen berichten die deze tekst bevatten, precies zoals geschreven (hoofdlettergevoelig), bijvoorbeeld GRIP.",
+                    "nolocation": "De meeste berichten hebben geen coördinaten. Zet dit uit om alleen berichten met een locatie te krijgen; het straalfilter geldt alleen voor berichten met een locatie.",
+                    "location": "Het middelpunt voor de straal en het attribuut afstand. Standaard je thuislocatie.",
+                    "radius": "Alleen berichten met een locatie binnen deze afstand van het middelpunt. 0 zet het straalfilter uit."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Kan de P2000-feed niet lezen. Probeer het later opnieuw.",
+            "unknown": "Er is een onverwachte fout opgetreden."
+        },
+        "abort": {
+            "already_configured": "Er is al een P2000-sensor met deze filters ingesteld."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "P2000-filters",
+                "description": "Wijzig de filters van deze P2000-sensor.",
+                "data": {
+                    "regios": "Regio's",
+                    "disciplines": "Disciplines",
+                    "capcodes": "Capcodes",
+                    "contains": "Bericht bevat",
+                    "nolocation": "Berichten zonder locatie meenemen",
+                    "location": "Middelpunt",
+                    "radius": "Straal"
+                },
+                "data_description": {
+                    "regios": "Alleen berichten uit deze veiligheidsregio's. Laat leeg voor heel Nederland.",
+                    "disciplines": "Alleen berichten voor deze hulpdiensten. Laat leeg voor alle.",
+                    "capcodes": "Alleen berichten voor deze capcodes, volledig in 7 cijfers zoals 0920126. Laat leeg voor alle.",
+                    "contains": "Alleen berichten die deze tekst bevatten, precies zoals geschreven (hoofdlettergevoelig), bijvoorbeeld GRIP.",
+                    "nolocation": "De meeste berichten hebben geen coördinaten. Zet dit uit om alleen berichten met een locatie te krijgen; het straalfilter geldt alleen voor berichten met een locatie.",
+                    "location": "Het middelpunt voor de straal en het attribuut afstand. Standaard je thuislocatie.",
+                    "radius": "Alleen berichten met een locatie binnen deze afstand van het middelpunt. 0 zet het straalfilter uit."
+                }
+            }
+        }
+    },
+    "selector": {
+        "regios": {
+            "options": {
+                "1": "1 - Groningen",
+                "2": "2 - Friesland",
+                "3": "3 - Drenthe",
+                "4": "4 - IJsselland",
+                "5": "5 - Twente",
+                "6": "6 - Noord- en Oost-Gelderland",
+                "7": "7 - Gelderland-Midden",
+                "8": "8 - Gelderland-Zuid",
+                "9": "9 - Utrecht",
+                "10": "10 - Noord-Holland Noord",
+                "11": "11 - Zaanstreek-Waterland",
+                "12": "12 - Kennemerland",
+                "13": "13 - Amsterdam-Amstelland",
+                "14": "14 - Gooi en Vechtstreek",
+                "15": "15 - Haaglanden",
+                "16": "16 - Hollands Midden",
+                "17": "17 - Rotterdam-Rijnmond",
+                "18": "18 - Zuid-Holland Zuid",
+                "19": "19 - Zeeland",
+                "20": "20 - Midden- en West-Brabant",
+                "21": "21 - Brabant-Noord",
+                "22": "22 - Brabant-Zuidoost",
+                "23": "23 - Limburg-Noord",
+                "24": "24 - Zuid-Limburg",
+                "25": "25 - Flevoland"
+            }
+        }
+    },
+    "entity": {
+        "sensor": {
+            "message": {
+                "state_attributes": {
+                    "capcode": {
+                        "name": "Capcode"
+                    },
+                    "discipline": {
+                        "name": "Discipline"
+                    },
+                    "distance": {
+                        "name": "Afstand"
+                    },
+                    "regio": {
+                        "name": "Regio"
+                    },
+                    "time": {
+                        "name": "Tijd"
+                    }
+                }
+            }
+        }
+    },
+    "issues": {
+        "deprecated_yaml": {
+            "title": "De YAML-configuratie van P2000 wordt verwijderd",
+            "description": "De P2000-sensor `{name}` uit `configuration.yaml` is geïmporteerd in de gebruikersinterface, met de filters als opties.\n\nVerwijder de sensor `platform: p2000` uit `configuration.yaml` en herstart Home Assistant om dit op te lossen. Wijzig de filters voortaan via Instellingen > Apparaten & diensten > P2000 Sensor > Configureren."
+        }
+    }
+}
